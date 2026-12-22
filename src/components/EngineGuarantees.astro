@@ -5,19 +5,19 @@ const items = [
   {
     icon: 'shield-check',
     title: 'Typestate engine',
-    body: "OAuth flows, session cookies, and JWT verification are encoded in the engine's type parameters. Calling an unconfigured method fails at compile time, not in production.",
+    body: "Session stores and token signers are tracked in the engine's type parameters. Calling an unconfigured auth method is rejected by rustc.",
     detail: 'AkWebAppEngine · AkApiEngine · AkEngine · error[E0599]',
   },
   {
     icon: 'cpu',
     title: 'In-process, zero sidecars',
-    body: 'Runs inside your Axum, Actix-web, or standalone Rust binary with your existing SQL or Redis pool. Bring any frontend or API surface with no hosted IdP lock-in.',
+    body: 'Runs inside your Axum, Actix-web, or custom Rust service using your existing SQL or Redis pool. Build whatever login UI you want, with no external IdP required.',
     detail: '#[derive(AxumState)] · #[derive(ActixState)] · authkestra::core',
   },
   {
     icon: 'bot',
     title: 'Cryptographic MCP guards',
-    body: 'Tool calls bind arguments with RFC 8785 JCS canonicalization and SHA-256 single-use re-proof tokens. Parameter tampering or replay fails before your handler executes.',
+    body: 'MCP tool calls bind canonicalized arguments (RFC 8785 JCS) to single-use SHA-256 approval tokens. Altered parameters or replayed tokens are rejected before your handler runs.',
     detail: 'JSON-RPC -32001..-32004 · SHA-256(session:tool:JCS(args):exp)',
   },
   {
@@ -33,7 +33,7 @@ const items = [
     <div class="section-head">
       <h2 id="guarantees-heading">Engine guarantees</h2>
       <p>
-        Authkestra compiles into your binary with no hosted identity server to operate. Full internals live in the documentation.
+        Authkestra compiles into your binary with no external identity server to run.
       </p>
     </div>
 
@@ -52,7 +52,7 @@ const items = [
 
     <p class="ledger-foot">
       <a href="https://docs.authkestra.com/concepts/architecture/">
-        Read the architecture, typestate model, and MCP spec in docs.authkestra.com →
+        Full architecture, typestate reference, and MCP spec on docs.authkestra.com →
       </a>
     </p>
   </div>

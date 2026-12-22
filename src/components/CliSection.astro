@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 const blocks = [
   {
     title: 'Install the ak CLI',
-    caption: 'Installs the standalone scaffolder binary. Or build directly from the workspace repository.',
+    caption: 'Builds the ak binary via Cargo, or install directly from the repository.',
     cmd: 'cargo install authkestra-cli',
     display: `$ cargo install authkestra-cli
 # or from source:
@@ -12,14 +12,14 @@ $ cargo install --path crates/authkestra-cli --locked`,
   },
   {
     title: 'Initialize an existing or new crate',
-    caption: 'Run the 5-step interactive prompt inside an existing Cargo project, or scaffold a fresh runnable crate.',
+    caption: 'Run the guided prompt inside an existing Rust project, or generate a standalone runnable crate.',
     cmd: 'ak init',
     display: `$ ak init
 $ ak new acme-api --framework axum --store postgres --auth github,webauthn --mcp`,
   },
   {
     title: 'Add providers or guards later',
-    caption: 'Detects your HTTP framework from Cargo.toml, resolves required Cargo features, and prints exact wiring snippets.',
+    caption: 'Reads your HTTP adapter from Cargo.toml, resolves the required Cargo features, and prints the wiring code.',
     cmd: 'ak add webauthn mcp',
     display: `$ ak add
 $ ak add webauthn mcp policy`,
@@ -31,7 +31,7 @@ $ ak add webauthn mcp policy`,
     <div class="section-head">
       <h2 id="cli-heading">Start from your terminal with ak</h2>
       <p>
-        Install the CLI once to scaffold new services, wire auth into an existing <code>Cargo.toml</code>, or add capabilities later.
+        Scaffold a new service, wire auth into an existing <code>Cargo.toml</code>, or add providers later.
       </p>
     </div>
 

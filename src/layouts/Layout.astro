@@ -10,8 +10,8 @@ interface Props {
 }
 
 const {
-  title = "Authkestra | Your Authz system shouldn't be hallucinated",
-  description = 'Embedded Rust auth engine for OAuth 2.1, Passkeys, AWS Cedar, and MCP guards. Configure your project interactively with ak.',
+  title = 'Authkestra | Authentication and authorization compiled into your Rust service',
+  description = 'Add OAuth 2.1, Passkeys, Cedar policies, and MCP tool guards to Axum, Actix-web, or any Rust backend. Bring your own UI and keep the auth engine in-process.',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://authkestra.com');

@@ -26,16 +26,16 @@
   </g>
 
   <!-- Main Headline -->
-  <text x="80" y="232" font-family="Inter Variable, Inter, system-ui, sans-serif" font-size="56" font-weight="700" fill="#fafafa" letter-spacing="-0.03em">
-    Your Authz system
+  <text x="80" y="230" font-family="Inter Variable, Inter, system-ui, sans-serif" font-size="50" font-weight="700" fill="#fafafa" letter-spacing="-0.03em">
+    Authentication and authorization
   </text>
-  <text x="80" y="300" font-family="Inter Variable, Inter, system-ui, sans-serif" font-size="56" font-weight="700" fill="#f4845f" letter-spacing="-0.03em">
-    shouldn't be hallucinated
+  <text x="80" y="294" font-family="Inter Variable, Inter, system-ui, sans-serif" font-size="50" font-weight="700" fill="#f4845f" letter-spacing="-0.03em">
+    compiled into your Rust service.
   </text>
 
   <!-- Subheadline -->
-  <text x="80" y="366" font-family="Inter Variable, Inter, system-ui, sans-serif" font-size="22" font-weight="400" fill="#a1a1aa">
-    Embedded Rust auth engine for OAuth 2.1, Passkeys, Cedar policy, and MCP tool guards.
+  <text x="80" y="362" font-family="Inter Variable, Inter, system-ui, sans-serif" font-size="22" font-weight="400" fill="#a1a1aa">
+    OAuth 2.1, Passkeys, Cedar policies, and MCP tool guards, in-process with no hosted service.
   </text>
 
   <!-- Capability Chips -->

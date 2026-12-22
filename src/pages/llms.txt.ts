@@ -24,7 +24,7 @@ const LLMS_TXT = `# Authkestra (v0.16)
 
 ## Getting Started & Core Concepts
 
-- **\`ak\` CLI Scaffolder (\`authkestra-cli\`)**: Use \`ak init\` to add \`src/auth.rs\` and \`.env.example\` to an existing Rust project, or \`ak new <name>\` to scaffold a full runnable crate with your chosen HTTP framework (\`axum\`, \`actix\`, \`none\`), mode (\`sessions\`, \`stateless\`, \`both\`), store (\`memory\`, \`redis\`, \`postgres\`, \`sqlite\`, \`mysql\`), auth methods, and capabilities (\`mcp\`, \`policy\`, \`op\`, \`ssf\`). Use \`ak features\` to print the exact \`cargo add authkestra --features ...\` command.
+- **\`ak\` CLI Scaffolder (\`authkestra-cli\`)**: Use \`ak init\` (5-step interactive setup into an existing Rust project), \`ak new <name>\` (standalone runnable crate), \`ak add\` (2-step interactive feature/provider wiring), or \`ak features\` (exact \`cargo add authkestra --features ...\` command).
 - [Introduction](https://docs.authkestra.com/): Overview of the embedded Rust identity engine.
 - [Architecture](https://docs.authkestra.com/concepts/architecture/): The three-layer design (Engine, Extensions, Adapters).
 - [Typestate Builder Pattern](https://docs.authkestra.com/concepts/typestate-builder/): Compile-time guarantees with \`Engine<S, T>\`, \`AkWebAppEngine\`, \`AkApiEngine\`, and \`AkEngine\`.

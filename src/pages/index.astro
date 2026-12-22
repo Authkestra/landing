@@ -2,23 +2,15 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
-import AiMcpSecurity from '../components/AiMcpSecurity.astro';
-import Quickstart from '../components/Quickstart.astro';
-import Capabilities from '../components/Capabilities.astro';
-import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 ---
 <Layout
   title="Authkestra | Your Authz system shouldn't be hallucinated"
-  description="Compile-time safe OAuth 2.1, OIDC Provider, Passkeys, AWS Cedar policy, and RFC 8785 parameter-bound MCP agent security in an embedded Rust engine."
+  description="Embedded Rust auth engine for OAuth 2.1, Passkeys, AWS Cedar, and MCP guards. Configure your project interactively with ak."
 >
   <Nav />
   <main>
     <Hero />
-    <AiMcpSecurity />
-    <Quickstart />
-    <Capabilities />
-    <Faq />
   </main>
   <Footer />
 </Layout>

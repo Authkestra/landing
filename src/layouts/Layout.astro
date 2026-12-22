@@ -3,7 +3,6 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/tokens.css';
 import '../styles/global.css';
-import { FAQ_ITEMS } from '../data/faq';
 
 interface Props {
   title?: string;
@@ -12,7 +11,7 @@ interface Props {
 
 const {
   title = "Authkestra | Your Authz system shouldn't be hallucinated",
-  description = 'Compile-time safe OAuth 2.1, OIDC Provider, Passkeys, AWS Cedar policy, and RFC 8785 parameter-bound MCP agent security in an embedded Rust engine.',
+  description = 'Embedded Rust auth engine for OAuth 2.1, Passkeys, AWS Cedar, and MCP guards. Configure your project interactively with ak.',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://authkestra.com');
@@ -59,18 +58,6 @@ const structuredData = {
         '@id': 'https://authkestra.com/#organization',
       },
     },
-    {
-      '@type': 'FAQPage',
-      '@id': 'https://authkestra.com/#faq',
-      mainEntity: FAQ_ITEMS.map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.a,
-        },
-      })),
-    },
   ],
 };
 ---
@@ -81,7 +68,7 @@ const structuredData = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="keywords" content="rust, authentication, authorization, oauth2, openid-connect, passkeys, webauthn, mcp, model-context-protocol, ai-agents, rfc-8785, cedar-policy, axum, actix-web, security" />
+    <meta name="keywords" content="rust, authentication, authorization, oauth2, openid-connect, passkeys, webauthn, mcp, model-context-protocol, ai-agents, cedar-policy, axum, actix-web, cli" />
     <link rel="canonical" href={canonicalURL} />
     <meta name="theme-color" content="#09090b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -96,14 +83,14 @@ const structuredData = {
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Authkestra v0.16 — compile-time safe identity and MCP agent authorization for Rust" />
+    <meta property="og:image:alt" content="Authkestra v0.16 — embedded Rust identity and MCP agent authorization engine" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
-    <meta name="twitter:image:alt" content="Authkestra v0.16 — compile-time safe identity and MCP agent authorization for Rust" />
+    <meta name="twitter:image:alt" content="Authkestra v0.16 — embedded Rust identity and MCP agent authorization engine" />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />

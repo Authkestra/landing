@@ -9,9 +9,10 @@ Minimalist landing page for **[authkestra.com](https://authkestra.com)**, built 
 
 ## What is on the page
 
-- **Centered Hero (`Hero.astro`)**: Headline, one-line summary, `Read the docs` and `GitHub` actions.
-- **Interactive `ak` CLI Wizard (`#ak-demo`)**: Full-width stepped terminal demo matching `crates/authkestra-cli` with both `ak init` (5 steps -> `Cargo.toml`, `src/auth.rs`, `.env.example`, and `cargo add`) and `ak add` (2 steps -> `cargo add`, `.env`, and wiring snippet). Zero animations; keyboard-accessible (`↑`/`↓`, `Space`, `Enter`, `Backspace`).
-- **Companion strip**: Links to [docs.authkestra.com](https://docs.authkestra.com) and [akv.authkestra.com](https://akv.authkestra.com).
+- **Left-aligned Hero (`Hero.astro`)**: Headline, concise summary, `Read the docs` and `Install ak CLI` actions, and a recorded IDE terminal walkthrough (`ak-demo.webm`) of `ak init` wiring Authkestra into an existing Axum crate, with chapter seeking and Play/Pause controls.
+- **Interactive `ak` CLI Wizard (`#wizard` / `InteractiveWizard.astro`)**: Stepped browser preview matching `crates/authkestra-cli` with both `ak init` (5 steps -> `Cargo.toml`, `src/auth.rs`, `.env.example`, and `cargo add`) and `ak add` (2 steps -> `cargo add`, `.env`, and wiring snippet). Zero animations; keyboard-accessible (`↑`/`↓`, `Space`, `Enter`, `Backspace`).
+- **Engine Guarantees (`#guarantees` / `EngineGuarantees.astro`)**: Compact 2×2 architectural ledger covering the typestate engine, in-process integration, cryptographic MCP guards, and modular Cargo features.
+- **Terminal Setup & Companion Links (`#cli` / `CliSection.astro`)**: Copyable `cargo install authkestra-cli`, `ak init`, `ak new`, and `ak add` commands plus links to [docs.authkestra.com](https://docs.authkestra.com) and [akv.authkestra.com](https://akv.authkestra.com).
 - **Redirects & AI discovery**: Preserves all 21+ legacy `docs.authkestra.com` redirects in `astro.config.mjs`, plus `/llms.txt` and `/sitemap.xml`.
 
 ## Design invariants

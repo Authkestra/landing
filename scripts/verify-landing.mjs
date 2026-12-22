@@ -134,7 +134,7 @@ check('JSON-LD contains WebSite', () => {
   return ws.url;
 });
 
-console.log(`\n${BOLD}4. Minimalist Landing Page Checks${RESET}`);
+console.log(`\n${BOLD}4. Landing Page Structure & Recorded Demo Checks${RESET}`);
 
 check('Hero lead contains <= 45 words', () => {
   const m = html.match(/<p\b[^>]*class=["'][^"']*\blead\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
@@ -142,6 +142,27 @@ check('Hero lead contains <= 45 words', () => {
   const words = m[1].replace(/<[^>]+>/g, '').trim().split(/\s+/).filter(Boolean);
   if (words.length > 45) throw new Error(`Hero lead has ${words.length} words`);
   return `${words.length} words`;
+});
+
+check('Recorded IDE demo video (#ak-demo-video) and chapter stills present', () => {
+  if (!/id=["']ak-demo-video["']/i.test(html)) throw new Error('Missing #ak-demo-video');
+  if (!/id=["']ak-demo-still["']/i.test(html)) throw new Error('Missing #ak-demo-still');
+  if (!/\/ak-demo\.webm/i.test(html)) throw new Error('Missing /ak-demo.webm source');
+  const webmPath = path.join(DIST_DIR, 'ak-demo.webm');
+  if (!fs.existsSync(webmPath)) throw new Error('dist/ak-demo.webm missing');
+  const webmSize = fs.statSync(webmPath).size;
+  if (webmSize <= 20 * 1024) throw new Error(`dist/ak-demo.webm too small (${webmSize} bytes)`);
+  for (const img of ['ak-demo-poster.png', 'ak-chapter-1.png', 'ak-chapter-2.png', 'ak-chapter-3.png']) {
+    if (!fs.existsSync(path.join(DIST_DIR, img))) throw new Error(`dist/${img} missing`);
+  }
+  return `ak-demo.webm ${(webmSize / 1024).toFixed(1)} KB + 4 stills`;
+});
+
+check('Sections #wizard, #guarantees, and #cli exist', () => {
+  for (const id of ['wizard', 'guarantees', 'cli']) {
+    if (!new RegExp(`id=["']${id}["']`, 'i').test(html)) throw new Error(`Missing #${id} section`);
+  }
+  return '#wizard, #guarantees, #cli';
 });
 
 check('Interactive stepped ak CLI demo (#ak-demo) with ak init & ak add present', () => {

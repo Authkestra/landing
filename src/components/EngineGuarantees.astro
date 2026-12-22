@@ -1,0 +1,184 @@
+---
+import Icon from './Icon.astro';
+
+const items = [
+  {
+    icon: 'shield-check',
+    title: 'Typestate engine',
+    body: "OAuth flows, session cookies, and JWT verification are encoded in the engine's type parameters. Calling an unconfigured method fails at compile time, not in production.",
+    detail: 'AkWebAppEngine · AkApiEngine · AkEngine · error[E0599]',
+  },
+  {
+    icon: 'cpu',
+    title: 'In-process, zero sidecars',
+    body: 'Runs inside your Axum, Actix-web, or standalone Rust binary with your existing SQL or Redis pool. Bring any frontend or API surface with no hosted IdP lock-in.',
+    detail: '#[derive(AxumState)] · #[derive(ActixState)] · authkestra::core',
+  },
+  {
+    icon: 'bot',
+    title: 'Cryptographic MCP guards',
+    body: 'Tool calls bind arguments with RFC 8785 JCS canonicalization and SHA-256 single-use re-proof tokens. Parameter tampering or replay fails before your handler executes.',
+    detail: 'JSON-RPC -32001..-32004 · SHA-256(session:tool:JCS(args):exp)',
+  },
+  {
+    icon: 'layers',
+    title: 'Modular Cargo features',
+    body: 'Compile only the providers, stores, and protocols you enable: OAuth 2.1, OIDC, Passkeys, TOTP, AWS Cedar policies, OpenID Provider, and SSF receivers.',
+    detail: 'authkestra = { version = "0.16", features = ["axum", "webauthn", "mcp"] }',
+  },
+];
+---
+<section id="guarantees" class="guarantees-section" aria-labelledby="guarantees-heading">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="guarantees-heading">Engine guarantees</h2>
+      <p>
+        Authkestra compiles into your binary with no hosted identity server to operate. Full internals live in the documentation.
+      </p>
+    </div>
+
+    <div class="ledger">
+      {items.map((item) => (
+        <article class="cell">
+          <div class="cell-head">
+            <Icon name={item.icon} size={18} class="cell-icon" aria-hidden="true" />
+            <h3>{item.title}</h3>
+          </div>
+          <p class="cell-body">{item.body}</p>
+          <p class="cell-detail"><code>{item.detail}</code></p>
+        </article>
+      ))}
+    </div>
+
+    <p class="ledger-foot">
+      <a href="https://docs.authkestra.com/concepts/architecture/">
+        Read the architecture, typestate model, and MCP spec in docs.authkestra.com →
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .guarantees-section {
+    padding: var(--ak-space-20, 5rem) 0;
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  .container {
+    max-width: var(--ak-layout-max);
+    margin: 0 auto;
+    padding: 0 var(--ak-space-6);
+  }
+
+  .section-head {
+    max-width: 64ch;
+    margin-bottom: var(--ak-space-10);
+  }
+
+  .section-head h2 {
+    font-size: var(--ak-text-3xl);
+    line-height: var(--ak-leading-tight);
+    letter-spacing: var(--ak-tracking-tight);
+  }
+
+  .section-head p {
+    margin-top: var(--ak-space-3);
+    font-size: var(--ak-text-base);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .ledger {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    background: hsl(var(--card));
+    overflow: hidden;
+  }
+
+  .cell {
+    padding: var(--ak-space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ak-space-3);
+    border-right: 1px solid hsl(var(--border));
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .cell:nth-child(2n) {
+    border-right: none;
+  }
+
+  .cell:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+
+  .cell-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ak-space-3);
+  }
+
+  .cell :global(.cell-icon) {
+    color: hsl(var(--primary-accent));
+    flex-shrink: 0;
+  }
+
+  .cell h3 {
+    font-size: var(--ak-text-lg);
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  .cell-body {
+    font-size: var(--ak-text-sm);
+    line-height: var(--ak-leading-relaxed);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .cell-detail {
+    margin-top: auto;
+    padding-top: var(--ak-space-2);
+  }
+
+  .cell-detail code {
+    font-size: var(--ak-text-xs);
+    line-height: var(--ak-leading-normal);
+    color: hsl(var(--code-plain));
+    word-break: break-word;
+  }
+
+  .ledger-foot {
+    margin-top: var(--ak-space-5);
+    font-size: var(--ak-text-sm);
+  }
+
+  .ledger-foot a {
+    color: hsl(var(--primary-accent));
+    font-weight: 500;
+  }
+
+  .ledger-foot a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 760px) {
+    .guarantees-section {
+      padding: var(--ak-space-16) 0;
+    }
+    .container {
+      padding: 0 var(--ak-space-4);
+    }
+    .ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cell {
+      padding: var(--ak-space-6);
+      border-right: none;
+    }
+    .cell:nth-last-child(2) {
+      border-bottom: 1px solid hsl(var(--border));
+    }
+  }
+</style>

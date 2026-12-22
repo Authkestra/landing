@@ -216,6 +216,13 @@ export const ICONS: Record<string, string> = {
     <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
     <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
   `,
+  play: `
+    <polygon points="6 3 20 12 6 21 6 3" />
+  `,
+  pause: `
+    <rect x="14" y="4" width="4" height="16" rx="1" />
+    <rect x="6" y="4" width="4" height="16" rx="1" />
+  `,
 };
 
 // Brand mark — filled, not stroked. Source: Simple Icons (CC0-1.0).

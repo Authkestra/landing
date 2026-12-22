@@ -10,6 +10,7 @@ Standalone Astro landing page deployed at `authkestra.com` (`Authkestra/landing`
 
 - First `<button role="tab">` on `dist/index.html` must be Quickstart Tab 1 (`MCP Server Agent Guard`).
 - Do not render `<table>` or `id="comparison"`.
+- Zero `@keyframes` animations in `dist/index.html` or `dist/_astro/*.css`.
 - Preserve all `MOVED_TO_DOCS` redirects in `astro.config.mjs`.
 - Keep FAQ entries synchronized between `Faq.astro` and JSON-LD by editing `src/data/faq.ts` only.
 

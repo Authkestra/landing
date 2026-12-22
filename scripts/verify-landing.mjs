@@ -307,15 +307,25 @@ check('Quickstart showcase has MCP Server Agent Guard (authkestra-mcp) as Tab 1 
   return `Tab 1: "${firstTabText}"`;
 });
 
-check('Multiple animated 2D SVG diagrams present with prefers-reduced-motion queries', () => {
-  const svgMatches = [...html.matchAll(/<svg\b[^>]*class=["'][^"']*(?:diagram|tier-diagram|typestate-diagram)[^"']*["']/gi)];
+check('Static 2D SVG tier diagrams present with zero @keyframes animations', () => {
+  const svgMatches = [...html.matchAll(/<svg\b[^>]*class=["'][^"']*(?:diagram|tier-diagram)[^"']*["']/gi)];
   if (svgMatches.length < 2) {
-    throw new Error(`Found ${svgMatches.length} 2D SVG diagrams (expected at least 2 animated diagrams)`);
+    throw new Error(`Found ${svgMatches.length} 2D SVG diagrams (expected at least 2 static diagrams)`);
   }
-  if (!html.includes('prefers-reduced-motion')) {
-    throw new Error('Missing prefers-reduced-motion media query for SVG animations');
+  if (/@keyframes\b/i.test(html)) {
+    throw new Error('Found @keyframes animation rule inside dist/index.html');
   }
-  return `${svgMatches.length} 2D SVG diagrams validated with prefers-reduced-motion support`;
+  const astroDir = path.join(DIST_DIR, '_astro');
+  if (fs.existsSync(astroDir)) {
+    for (const file of fs.readdirSync(astroDir)) {
+      if (!file.endsWith('.css')) continue;
+      const css = fs.readFileSync(path.join(astroDir, file), 'utf8');
+      if (/@keyframes\b/i.test(css)) {
+        throw new Error(`Found @keyframes animation rule inside dist/_astro/${file}`);
+      }
+    }
+  }
+  return `${svgMatches.length} static 2D SVG diagrams verified, 0 @keyframes animations`;
 });
 
 check('Technical FAQ section is present', () => {

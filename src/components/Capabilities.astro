@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 const methods = [
   { name: 'Passkeys (WebAuthn)', href: 'providers/passkeys/' },
   { name: 'TOTP authenticator apps', href: 'providers/totp/' },
@@ -14,20 +16,21 @@ const methods = [
   { name: 'Custom AuthMethod trait', href: 'concepts/architecture/' },
 ];
 
-const roles = [
+const crates = [
   { name: 'authkestra-mcp', body: 'Guard MCP tools for AI agents', href: 'guides/ai-agents/' },
+  { name: 'authkestra-engine', body: 'Typestate builder, sessions, tokens, and auth flows', href: 'concepts/typestate-builder/' },
   { name: 'authkestra-op', body: 'Run an OpenID Provider in-process', href: 'advanced/op-server/' },
-  { name: 'authkestra-resource', body: 'Verify DPoP and mTLS-bound tokens', href: 'advanced/resource-server/' },
-  { name: 'authkestra-policy', body: 'Cedar access policies in microseconds', href: 'advanced/policy-engine/' },
-  { name: 'authkestra-ssf', body: 'Revoke sessions in real time', href: 'advanced/continuous-access-evaluation/' },
-  { name: 'authkestra-session', body: 'Token rotation on Postgres, MySQL, SQLite, Redis', href: 'storage/overview/' },
+  { name: 'authkestra-resource', body: 'Verify JWT, JWKS, DPoP, and mTLS-bound tokens', href: 'advanced/resource-server/' },
+  { name: 'authkestra-policy', body: 'Evaluate AWS Cedar policies in-process', href: 'advanced/policy-engine/' },
+  { name: 'authkestra-ssf', body: 'Ingest OpenID CAEP and Shared Signals revocations', href: 'advanced/continuous-access-evaluation/' },
+  { name: 'authkestra-store-sqlx', body: 'PostgreSQL, MySQL, and SQLite persistence', href: 'storage/sql-store/' },
 ];
 
 const docs = 'https://docs.authkestra.com/';
 ---
 <section id="capabilities" class="caps" aria-labelledby="caps-heading">
-  <h2 id="caps-heading">What’s in the box</h2>
-  <p class="lead">One engine, built from modules you can mix.</p>
+  <h2 id="caps-heading">What's in the box</h2>
+  <p class="lead">One engine, built from workspace crates you enable via Cargo features.</p>
 
   <div class="cols">
     <div>
@@ -40,9 +43,9 @@ const docs = 'https://docs.authkestra.com/';
     </div>
 
     <div>
-      <h3>Server roles</h3>
-      <ul class="roles">
-        {roles.map((r) => (
+      <h3>Workspace crates</h3>
+      <ul class="crates">
+        {crates.map((r) => (
           <li>
             <a href={docs + r.href} target="_blank" rel="noopener noreferrer">
               <code>{r.name}</code>
@@ -54,20 +57,64 @@ const docs = 'https://docs.authkestra.com/';
     </div>
   </div>
 
+  <div id="ecosystem" class="ecosystem" aria-labelledby="ecosystem-heading">
+    <h3 id="ecosystem-heading" class="eco-heading">Authkestra ecosystem</h3>
+    <div class="eco-grid">
+      <div class="eco-card">
+        <div class="eco-head">
+          <div class="eco-brand">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M5.5 27.5 16 5l10.5 22.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="10" y="17.6" width="12" height="2.8" rx="1.4" fill="hsl(var(--brand))" />
+            </svg>
+            <span class="eco-name">Authkestra Engine</span>
+          </div>
+          <span class="eco-badge tabular">v0.16 · MIT / Apache-2.0</span>
+        </div>
+        <p class="eco-body">
+          Embedded Rust library for runtime auth: OAuth 2.1, Passkeys, Cedar policies, OpenID Provider, and MCP tool guards. You are viewing this site.
+        </p>
+        <span class="eco-domain">authkestra.com</span>
+      </div>
+
+      <a class="eco-card eco-card-link" href="https://akv.authkestra.com" target="_blank" rel="noopener noreferrer">
+        <div class="eco-head">
+          <div class="eco-brand">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M16 3.5 28.5 16 16 28.5 3.5 16 16 3.5Z" fill="hsl(var(--success-foreground))" />
+              <circle cx="16" cy="14.2" r="3.2" fill="hsl(var(--background))" />
+              <path d="M14.1 15.8h3.8l.4 6.5h-4.6l.4-6.5Z" fill="hsl(var(--background))" />
+            </svg>
+            <span class="eco-name">Authkestra Vault (akv)</span>
+          </div>
+          <span class="eco-badge eco-badge-vault">Desktop &amp; CLI</span>
+        </div>
+        <p class="eco-body">
+          Local-first secret scanner, OS keyring vault, and in-memory env runner (<code>akv run</code>). Keeps plaintext keys out of <code>.env</code> and MCP agent configs.
+        </p>
+        <span class="eco-domain eco-domain-link">
+          <span>akv.authkestra.com</span>
+          <Icon name="arrow-up-right" size={14} aria-hidden="true" />
+        </span>
+      </a>
+    </div>
+  </div>
+
   <div id="security-posture" class="posture" aria-label="Security posture and fit">
     <div>
       <h3>Where it stands</h3>
       <p>
-        Version 0.13, so APIs can still change before 1.0. Built on audited crates such as ring,
-        webauthn-rs and cedar-policy. A third-party audit is planned before 1.0.{' '}
+        Version 0.16, pre-1.0, so APIs can still change before 1.0. Built on <code>ring</code>,
+        <code>webauthn-rs</code>, <code>cedar-policy</code>, <code>jsonwebtoken 12</code>, and
+        <code>ed25519-dalek 3</code>. A third-party audit is planned before 1.0.{' '}
         <a href="https://github.com/Authkestra/authkestra/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security policy</a>
       </p>
     </div>
     <div>
       <h3>Is it for you?</h3>
       <p>
-        Pick it for Rust APIs, web apps and MCP servers that want auth in-process. Pick Keycloak,
-        Zitadel or Ory if you need an admin console, SAML, or workforce SSO. You can also connect
+        Pick it for Rust APIs, web apps, and MCP servers that want auth in-process. Pick Keycloak,
+        Zitadel, or Ory if you need an admin console, SAML, or workforce SSO. You can connect
         them over OIDC.
       </p>
     </div>
@@ -89,7 +136,7 @@ const docs = 'https://docs.authkestra.com/';
   .lead {
     margin-top: var(--ak-space-4);
     font-size: var(--ak-text-lg);
-    color: hsl(var(--ak-neutral-300));
+    color: hsl(var(--muted-foreground));
   }
 
   .cols {
@@ -112,7 +159,7 @@ const docs = 'https://docs.authkestra.com/';
   }
 
   .methods li a,
-  .roles li a {
+  .crates li a {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -125,21 +172,122 @@ const docs = 'https://docs.authkestra.com/';
   }
 
   .methods li a:hover,
-  .roles li a:hover {
+  .crates li a:hover {
     color: hsl(var(--primary-accent));
   }
 
-  .roles code {
+  .crates code {
     font-size: var(--ak-text-sm);
-    color: hsl(var(--primary-accent));
+    color: hsl(var(--foreground));
     white-space: nowrap;
   }
 
-  .roles span {
+  .crates li a:hover code {
+    color: hsl(var(--primary-accent));
+  }
+
+  .crates span {
     color: hsl(var(--muted-foreground));
     text-align: right;
   }
 
+  /* Ecosystem */
+  .ecosystem {
+    margin-top: var(--ak-space-16);
+  }
+
+  .eco-heading {
+    margin-bottom: var(--ak-space-6);
+  }
+
+  .eco-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ak-space-6);
+  }
+
+  .eco-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ak-space-4);
+    padding: var(--ak-space-6);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ak-radius-xl);
+    transition: border-color var(--ak-duration-fast) var(--ak-ease-out);
+  }
+
+  .eco-card-link:hover {
+    border-color: hsl(var(--success-foreground) / 0.55);
+  }
+
+  .eco-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ak-space-3);
+    flex-wrap: wrap;
+  }
+
+  .eco-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ak-space-2);
+    color: hsl(var(--foreground));
+  }
+
+  .eco-name {
+    font-size: var(--ak-text-base);
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  .eco-badge {
+    padding: 2px 8px;
+    border-radius: var(--ak-radius-full);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--background));
+    font-family: var(--ak-font-mono);
+    font-size: var(--ak-text-2xs);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .eco-badge-vault {
+    color: hsl(var(--success-foreground));
+    border-color: hsl(var(--success-foreground) / 0.3);
+    background: hsl(var(--success) / 0.12);
+  }
+
+  .eco-body {
+    font-size: var(--ak-text-sm);
+    line-height: var(--ak-leading-relaxed);
+    color: hsl(var(--muted-foreground));
+    flex: 1;
+  }
+
+  .eco-body code {
+    font-size: var(--ak-text-xs);
+    padding: 1px 5px;
+    border-radius: var(--ak-radius-sm);
+    background: hsl(var(--secondary));
+    color: hsl(var(--foreground));
+  }
+
+  .eco-domain {
+    font-family: var(--ak-font-mono);
+    font-size: var(--ak-text-xs);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .eco-domain-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: hsl(var(--success-foreground));
+    font-weight: 500;
+  }
+
+  /* Posture */
   .posture {
     margin-top: var(--ak-space-16);
     display: grid;
@@ -149,10 +297,16 @@ const docs = 'https://docs.authkestra.com/';
 
   .posture p {
     margin-top: var(--ak-space-3);
-    max-width: 52ch;
+    max-width: 54ch;
     font-size: var(--ak-text-sm);
     line-height: var(--ak-leading-relaxed);
-    color: hsl(var(--ak-neutral-300));
+    color: hsl(var(--muted-foreground));
+  }
+
+  .posture code {
+    font-size: 0.9em;
+    padding: 0 2px;
+    color: hsl(var(--foreground));
   }
 
   .posture a {
@@ -165,9 +319,10 @@ const docs = 'https://docs.authkestra.com/';
 
   @media (max-width: 860px) {
     .cols,
+    .eco-grid,
     .posture {
       grid-template-columns: 1fr;
-      gap: var(--ak-space-10);
+      gap: var(--ak-space-8);
     }
   }
 
@@ -178,11 +333,11 @@ const docs = 'https://docs.authkestra.com/';
     .methods {
       grid-template-columns: 1fr;
     }
-    .roles li a {
+    .crates li a {
       flex-direction: column;
       gap: var(--ak-space-1);
     }
-    .roles span {
+    .crates span {
       text-align: left;
     }
   }

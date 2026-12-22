@@ -29,3 +29,6 @@ jobs:
 
       - name: Build Astro Site
         run: pnpm run build
+
+      - name: Verify Build Output
+        run: pnpm run verify

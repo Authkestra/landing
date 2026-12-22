@@ -8,7 +8,7 @@ import Icon from './Icon.astro';
         <path d="M5.5 27.5 16 5l10.5 22.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
         <rect x="10" y="17.6" width="12" height="2.8" rx="1.4" fill="hsl(var(--brand))" />
       </svg>
-      authkestra
+      <span>authkestra</span>
     </a>
 
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation menu">
@@ -18,8 +18,8 @@ import Icon from './Icon.astro';
     <ul class="links" id="nav-links">
       <li><a href="#ai-mcp-security">MCP Security</a></li>
       <li><a href="#quickstart">Quickstart</a></li>
+      <li><a href="#ecosystem">Ecosystem</a></li>
       <li><a href="https://docs.authkestra.com">Docs</a></li>
-      <li><a href="https://authkestra.com/llms.txt">llms.txt</a></li>
       <li><a href="https://play.authkestra.com">Playground</a></li>
       <li>
         <a href="https://github.com/Authkestra/authkestra" class="gh" target="_blank" rel="noopener noreferrer">
@@ -52,12 +52,10 @@ import Icon from './Icon.astro';
     position: sticky;
     top: 0;
     z-index: 100;
-    background-color: hsl(var(--background));
-    background: hsl(var(--background) / 0.95);
-    backdrop-filter: saturate(180%) blur(16px);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    background: hsl(var(--background) / 0.94);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
     border-bottom: 1px solid hsl(var(--border));
-    box-shadow: 0 4px 20px -4px hsl(var(--ak-black) / 0.65);
   }
 
   .bar {
@@ -80,12 +78,6 @@ import Icon from './Icon.astro';
     letter-spacing: var(--ak-tracking-tight);
   }
 
-  /*
-    The mark carries its own rust in the crossbar, so `color` here sets its
-    ink — the two strokes — not the accent. Painting the whole glyph rust
-    would make the crossbar vanish into it and lose the one part that means
-    anything. This is still the only orange in the nav region.
-  */
   .mark {
     color: hsl(var(--foreground));
     flex-shrink: 0;
@@ -94,7 +86,7 @@ import Icon from './Icon.astro';
   .links {
     display: flex;
     align-items: center;
-    gap: var(--ak-space-8);
+    gap: var(--ak-space-6);
     font-size: var(--ak-text-sm);
     font-weight: 500;
   }

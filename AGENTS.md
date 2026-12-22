@@ -1,18 +1,17 @@
 ## What this repo is
 
-This is a standalone Astro site — the landing page for Authkestra, deployed at
-`authkestra.com`. It used to be the `landing/` directory inside the `marcjazz/authkestra`
-monorepo and was split out with its git history intact; it is no longer part of that workspace and
-has no `crates/` next to it. If you need to check a documented API against the real source, that
-lives in the `marcjazz/authkestra` repo, not here.
+Standalone Astro landing page deployed at `authkestra.com` (`Authkestra/landing`). It has no `crates/` directory; check real APIs against `Authkestra/authkestra` (sibling repo `../authkestra`).
 
-## Design tokens are a copy, not a source
+## Design tokens are immutable here
 
-`src/styles/tokens.css` is copied verbatim from the canonical `authkestra/design/tokens.css`.
-Never edit colours, spacing, or type values in this repo directly — change the canonical file in
-`marcjazz/authkestra` and re-copy it here unchanged. Follow all design system rules in
-`authkestra/design/DESIGN.md` (neutral ground, at most one rust accent per region, Lucide 1.5 stroke
-icons, and warm code-highlighting lightness steps).
+`src/styles/tokens.css` is copied verbatim from `authkestra/design/tokens.css`. Never edit colours, spacing, or type values in place (`scripts/verify-landing.mjs` asserts `git diff src/styles/tokens.css` is empty). Follow `authkestra/design/DESIGN.md`: neutral `#09090b` ground, at most one rust accent per region, semantic role tokens only (zero hex literals in components), and Lucide `1.5` stroke icons.
+
+## Verification invariants
+
+- First `<button role="tab">` on `dist/index.html` must be Quickstart Tab 1 (`MCP Server Agent Guard`).
+- Do not render `<table>` or `id="comparison"`.
+- Preserve all `MOVED_TO_DOCS` redirects in `astro.config.mjs`.
+- Keep FAQ entries synchronized between `Faq.astro` and JSON-LD by editing `src/data/faq.ts` only.
 
 ## Commands
 
@@ -20,5 +19,6 @@ icons, and warm code-highlighting lightness steps).
 | :--- | :--- |
 | `pnpm install` | Installs dependencies |
 | `pnpm dev` | Starts local dev server at `localhost:4321` |
-| `pnpm build` | Builds the production site to `./dist/` |
-| `pnpm preview` | Previews the build locally before deploying |
+| `pnpm run build` | Builds the production site to `./dist/` |
+| `pnpm run verify` | Runs acceptance, SEO, redirect, and token immutability checks |
+| `pnpm preview` | Previews the build locally |

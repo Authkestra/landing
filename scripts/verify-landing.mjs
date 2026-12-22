@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -81,6 +81,19 @@ check('Valid non-skipping heading hierarchy', () => {
 
 console.log(`\n${BOLD}2. Technical SEO & Social Metadata${RESET}`);
 
+function getMetaContent(doc, attr, value) {
+  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tagRe = /<meta\b[^>]*>/gi;
+  const attrRe = new RegExp(`\\b${attr}=(?:"${escaped}"|'${escaped}')`, 'i');
+  const contentRe = /\bcontent=(?:"([^"]*)"|'([^']*)')/i;
+  for (const [tag] of doc.matchAll(tagRe)) {
+    if (!attrRe.test(tag)) continue;
+    const cm = tag.match(contentRe);
+    if (cm) return (cm[1] ?? cm[2] ?? '').trim();
+  }
+  return null;
+}
+
 check('Canonical link points to https://authkestra.com/', () => {
   const m = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["'][^>]*>/i)
     || html.match(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*\brel=["']canonical["'][^>]*>/i);
@@ -91,21 +104,27 @@ check('Canonical link points to https://authkestra.com/', () => {
 });
 
 check('Meta description tag present', () => {
-  const m = html.match(/<meta\b[^>]*\bname=["']description["'][^>]*\bcontent=["']([^"']+)["'][^>]*>/i);
-  if (!m || m[1].trim().length < 30) throw new Error('Missing or short meta description');
-  return `${m[1].trim().length} chars`;
+  const desc = getMetaContent(html, 'name', 'description');
+  if (!desc || desc.length < 30) throw new Error('Missing or short meta description');
+  return `${desc.length} chars`;
 });
 
 check('OpenGraph tags present', () => {
+  const values = {};
+  const missing = [];
   for (const tag of ['og:title', 'og:description', 'og:image', 'og:url']) {
-    if (!new RegExp(`property=["']${tag}["']`, 'i').test(html)) throw new Error(`Missing ${tag}`);
+    const val = getMetaContent(html, 'property', tag);
+    if (!val) missing.push(tag);
+    else values[tag] = val;
   }
-  return 'og:title, og:description, og:image, og:url';
+  if (missing.length > 0) throw new Error(`Missing or empty OpenGraph tag(s): ${missing.join(', ')}`);
+  return `image=${values['og:image']}`;
 });
 
 check('Twitter Card tag present', () => {
-  if (!/name=["']twitter:card["']/i.test(html)) throw new Error('Missing twitter:card');
-  return 'summary_large_image';
+  const card = getMetaContent(html, 'name', 'twitter:card');
+  if (!card) throw new Error('Missing or empty twitter:card');
+  return `card=${card}`;
 });
 
 console.log(`\n${BOLD}3. Structured Data (JSON-LD)${RESET}`);
@@ -203,9 +222,10 @@ console.log(`\n${BOLD}5. Design Token Immutability${RESET}`);
 
 check('src/styles/tokens.css remains strictly unmodified (0 git diff)', () => {
   if (!fs.existsSync(TOKENS_CSS)) throw new Error('tokens.css missing');
-  const diff = execSync('git diff src/styles/tokens.css', { cwd: REPO_ROOT }).toString().trim();
-  if (diff.length > 0) throw new Error('src/styles/tokens.css was modified');
-  return 'git diff is strictly empty';
+  const base = process.env.TOKENS_BASE_REF || 'HEAD';
+  const diff = execFileSync('git', ['diff', base, '--', 'src/styles/tokens.css'], { cwd: REPO_ROOT }).toString().trim();
+  if (diff.length > 0) throw new Error(`src/styles/tokens.css differs from ${base}`);
+  return `git diff against ${base} is strictly empty`;
 });
 
 console.log(`\n${BOLD}6. Legacy Documentation Redirects${RESET}`);

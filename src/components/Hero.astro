@@ -205,6 +205,9 @@ const chapters = [
     video.querySelector('source')?.addEventListener('error', () => {
       if (still) enterStillMode('wizard');
     });
+    if (still && (video.error || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) {
+      enterStillMode('wizard');
+    }
   }
 
   playbackBtn?.addEventListener('click', () => {

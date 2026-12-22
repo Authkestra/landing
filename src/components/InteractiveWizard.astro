@@ -256,6 +256,7 @@ import Icon from './Icon.astro';
     const activeEl = document.getElementById('wiz-active')!;
     const outputEl = document.getElementById('wiz-output')!;
     const outCargoCmd = document.getElementById('out-cargo-cmd')!;
+    const outCopyCmdBtn = document.getElementById('out-copy-cmd') as HTMLButtonElement | null;
     const outFileSwitch = document.getElementById('out-file-switch')!;
     const outCode = document.getElementById('out-code')!;
     const outNote = document.getElementById('out-note')!;
@@ -297,6 +298,12 @@ import Icon from './Icon.astro';
       } else push('engine');
       push(STORE_FEATURE[state.init.store] ?? 'memory');
       if (state.init.cap.includes('mcp') && state.init.store !== 'memory') push('memory');
+      if (state.init.auth.includes('magic-link') && ['postgres', 'sqlite', 'mysql'].includes(state.init.store)) {
+        push('memory');
+      }
+      if (state.init.store === 'redis' && (state.init.auth.includes('webauthn') || state.init.auth.includes('totp'))) {
+        push('memory');
+      }
       state.init.auth.forEach(push);
       state.init.cap.forEach(push);
       return feats;
@@ -310,6 +317,92 @@ import Icon from './Icon.astro';
       return base;
     }
 
+    function renderSqlSessionStore(store: string): string[] {
+      let poolTy: string;
+      let createSql: string;
+      let loadSql: string;
+      let saveSql: string;
+      let delSql: string;
+      if (store === 'postgres') {
+        poolTy = 'sqlx::PgPool';
+        createSql = 'CREATE TABLE IF NOT EXISTS ak_sessions (id TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at BIGINT NOT NULL)';
+        loadSql = 'SELECT payload FROM ak_sessions WHERE id = $1';
+        saveSql = 'INSERT INTO ak_sessions (id, payload, expires_at) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at';
+        delSql = 'DELETE FROM ak_sessions WHERE id = $1';
+      } else if (store === 'sqlite') {
+        poolTy = 'sqlx::SqlitePool';
+        createSql = 'CREATE TABLE IF NOT EXISTS ak_sessions (id TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at INTEGER NOT NULL)';
+        loadSql = 'SELECT payload FROM ak_sessions WHERE id = ?';
+        saveSql = 'INSERT INTO ak_sessions (id, payload, expires_at) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET payload = excluded.payload, expires_at = excluded.expires_at';
+        delSql = 'DELETE FROM ak_sessions WHERE id = ?';
+      } else {
+        poolTy = 'sqlx::MySqlPool';
+        createSql = 'CREATE TABLE IF NOT EXISTS ak_sessions (id VARCHAR(255) PRIMARY KEY, payload TEXT NOT NULL, expires_at BIGINT NOT NULL)';
+        loadSql = 'SELECT payload FROM ak_sessions WHERE id = ?';
+        saveSql = 'INSERT INTO ak_sessions (id, payload, expires_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE payload = VALUES(payload), expires_at = VALUES(expires_at)';
+        delSql = 'DELETE FROM ak_sessions WHERE id = ?';
+      }
+      return [
+        '',
+        '#[derive(Clone)]',
+        'pub struct SqlxSessionStore {',
+        `    pool: ${poolTy},`,
+        '}',
+        '',
+        'impl SqlxSessionStore {',
+        `    pub fn new(pool: ${poolTy}) -> Self {`,
+        '        Self { pool }',
+        '    }',
+        '',
+        '    pub async fn migrate(&self) -> Result<(), sqlx::Error> {',
+        `        sqlx::query("${createSql}").execute(&self.pool).await?;`,
+        '        Ok(())',
+        '    }',
+        '}',
+        '',
+        '#[async_trait::async_trait]',
+        'impl SessionStore for SqlxSessionStore {',
+        '    async fn load_session(&self, id: &str) -> Result<Option<authkestra::core::Session>, authkestra::core::AuthError> {',
+        `        let row: Option<(String,)> = sqlx::query_as("${loadSql}")`,
+        '            .bind(id)',
+        '            .fetch_optional(&self.pool)',
+        '            .await',
+        '            .map_err(|e| authkestra::core::AuthError::Session(e.to_string()))?;',
+        '        let Some((payload,)) = row else { return Ok(None); };',
+        '        let session: authkestra::core::Session = serde_json::from_str(&payload)',
+        '            .map_err(|e| authkestra::core::AuthError::Session(e.to_string()))?;',
+        '        if session.expires_at <= chrono::Utc::now() {',
+        '            let _ = self.delete_session(id).await;',
+        '            return Ok(None);',
+        '        }',
+        '        Ok(Some(session))',
+        '    }',
+        '',
+        '    async fn save_session(&self, session: &authkestra::core::Session) -> Result<(), authkestra::core::AuthError> {',
+        '        let payload = serde_json::to_string(session)',
+        '            .map_err(|e| authkestra::core::AuthError::Session(e.to_string()))?;',
+        `        sqlx::query("${saveSql}")`,
+        '            .bind(&session.id)',
+        '            .bind(payload)',
+        '            .bind(session.expires_at.timestamp())',
+        '            .execute(&self.pool)',
+        '            .await',
+        '            .map_err(|e| authkestra::core::AuthError::Session(e.to_string()))?;',
+        '        Ok(())',
+        '    }',
+        '',
+        '    async fn delete_session(&self, id: &str) -> Result<(), authkestra::core::AuthError> {',
+        `        sqlx::query("${delSql}")`,
+        '            .bind(id)',
+        '            .execute(&self.pool)',
+        '            .await',
+        '            .map_err(|e| authkestra::core::AuthError::Session(e.to_string()))?;',
+        '        Ok(())',
+        '    }',
+        '}',
+      ];
+    }
+
     function buildInitAuthRs(): string {
       const cfg = state.init;
       const hasSessions = cfg.mode === 'sessions' || cfg.mode === 'both';
@@ -319,6 +412,7 @@ import Icon from './Icon.astro';
       const hasMcp = cfg.cap.includes('mcp');
       const hasWebauthn = cfg.auth.includes('webauthn');
       const hasTotp = cfg.auth.includes('totp');
+      const hasMagicLink = cfg.auth.includes('magic-link');
       const hasCredSql = hasWebauthn || hasTotp;
       const alias = hasSessions && hasTokens ? 'AkEngine' : hasSessions ? 'AkWebAppEngine' : 'AkApiEngine';
 
@@ -330,6 +424,10 @@ import Icon from './Icon.astro';
       const core = [alias];
       if (hasOauth) core.push('OAuth2Flow');
       if (hasSessions) core.push('SessionConfig', 'SessionStore');
+      if (hasMagicLink) {
+        core.push('auth::MagicLinkAuthMethod');
+        if (cfg.store !== 'redis') core.push('auth::MagicLinkRecord');
+      }
       if (hasMcp) core.push('auth::ReproofRequirement');
       lines.push(`use authkestra::core::{${core.join(', ')}};`);
 
@@ -340,13 +438,14 @@ import Icon from './Icon.astro';
       if (hasTotp) lines.push('use authkestra::totp::TotpAuthMethod;');
 
       if (cfg.store === 'memory') {
-        if (hasSessions || hasMcp) lines.push('use authkestra::store::memory::MemoryStore;');
+        if (hasSessions || hasMcp || hasMagicLink) lines.push('use authkestra::store::memory::MemoryStore;');
         if (hasCredSql) lines.push('use authkestra::store::MemoryCredentialStore;');
       } else if (cfg.store === 'redis') {
-        lines.push('use authkestra::store::redis::RedisStore;');
+        if (hasSessions || hasMagicLink) lines.push('use authkestra::store::redis::RedisStore;');
         if (hasMcp) lines.push('use authkestra::store::memory::MemoryStore;');
+        if (hasCredSql) lines.push('use authkestra::store::MemoryCredentialStore;');
       } else {
-        if (hasMcp) lines.push('use authkestra::store::memory::MemoryStore;');
+        if (hasMcp || hasMagicLink) lines.push('use authkestra::store::memory::MemoryStore;');
         if (hasCredSql) lines.push('use authkestra::store::sql::SqlxCredentialStore;');
       }
 
@@ -379,41 +478,90 @@ import Icon from './Icon.astro';
         lines.push('}');
       }
 
+      if (isSql && hasSessions) {
+        lines.push(...renderSqlSessionStore(cfg.store));
+      }
+
       lines.push('', `pub async fn build_engine() -> Result<${alias}, Box<dyn std::error::Error>> {`);
       if (cfg.store === 'memory') {
         if (hasSessions) lines.push('    let session_store: Arc<dyn SessionStore> = Arc::new(MemoryStore::default());');
         if (hasCredSql) lines.push('    let cred_store = MemoryCredentialStore::default();');
+        if (hasMagicLink) lines.push('    let magic_link_store = MemoryStore::<MagicLinkRecord>::new();');
       } else if (cfg.store === 'redis') {
-        lines.push('    let redis_url = std::env::var("REDIS_URL")?;');
-        if (hasSessions) lines.push('    let session_store: Arc<dyn SessionStore> = Arc::new(RedisStore::new(&redis_url, "authkestra".into())?);');
-      } else {
-        const pool = cfg.store === 'postgres' ? 'PgPoolOptions' : cfg.store === 'mysql' ? 'MySqlPoolOptions' : 'SqlitePoolOptions';
-        const marker = cfg.store === 'postgres' ? 'sqlx::Postgres' : cfg.store === 'mysql' ? 'sqlx::MySql' : 'sqlx::Sqlite';
-        lines.push('    let db_url = std::env::var("DATABASE_URL")?;');
-        lines.push(`    let pool = sqlx::${cfg.store}::${pool}::new().max_connections(5).connect(&db_url).await?;`);
-        if (hasSessions) {
-          lines.push('    let sql_sessions = SqlxSessionStore::new(pool.clone());');
-          lines.push('    sql_sessions.migrate().await?;');
-          lines.push('    let session_store: Arc<dyn SessionStore> = Arc::new(sql_sessions);');
+        if (hasSessions || hasMagicLink) {
+          lines.push('    let redis_url = std::env::var("REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".into());');
         }
-        if (hasCredSql) lines.push(`    let cred_store = SqlxCredentialStore::<${marker}>::new(pool.clone());`);
+        if (hasSessions) lines.push('    let session_store: Arc<dyn SessionStore> = Arc::new(RedisStore::new(&redis_url, "authkestra".into())?);');
+        if (hasMagicLink) lines.push('    let magic_link_store = RedisStore::new(&redis_url, "authkestra:magic-link".into())?;');
+        if (hasCredSql) lines.push('    let cred_store = MemoryCredentialStore::default(); // Replace with a persistent CredentialStore in production');
+      } else {
+        if (hasSessions || hasCredSql) {
+          const pool = cfg.store === 'postgres' ? 'PgPoolOptions' : cfg.store === 'mysql' ? 'MySqlPoolOptions' : 'SqlitePoolOptions';
+          const marker = cfg.store === 'postgres' ? 'sqlx::Postgres' : cfg.store === 'mysql' ? 'sqlx::MySql' : 'sqlx::Sqlite';
+          if (cfg.store === 'sqlite') {
+            lines.push('    let db_url = std::env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite://./authkestra.db?mode=rwc".into());');
+          } else {
+            lines.push('    let db_url = std::env::var("DATABASE_URL")?;');
+          }
+          lines.push(`    let pool = sqlx::${cfg.store}::${pool}::new().max_connections(5).connect(&db_url).await?;`);
+          if (hasSessions) {
+            lines.push('    let sql_sessions = SqlxSessionStore::new(pool.clone());');
+            lines.push('    sql_sessions.migrate().await?;');
+            lines.push('    let session_store: Arc<dyn SessionStore> = Arc::new(sql_sessions);');
+          }
+          if (hasCredSql) lines.push(`    let cred_store = SqlxCredentialStore::<${marker}>::new(pool.clone());`);
+        }
+        if (hasMagicLink) lines.push('    let magic_link_store = MemoryStore::<MagicLinkRecord>::new();');
+      }
+
+      if (hasWebauthn) {
+        lines.push('    let rp_id = std::env::var("WEBAUTHN_RP_ID").unwrap_or_else(|_| "localhost".into());');
+        lines.push('    let rp_origin = url::Url::parse(&std::env::var("WEBAUTHN_ORIGIN").unwrap_or_else(|_| "http://localhost:3000".into()))?;');
+        lines.push('    let webauthn = Arc::new(webauthn_rs::prelude::WebauthnBuilder::new(&rp_id, &rp_origin)?.rp_name("Authkestra App").build()?);');
       }
 
       lines.push('    let builder = Authkestra::builder()');
       if (cfg.auth.includes('github')) {
-        lines.push('        .provider(OAuth2Flow::new(GithubProvider::new(client_id, client_secret, redirect_uri)))');
+        lines.push(
+          '        .provider(OAuth2Flow::new(GithubProvider::new(\n'
+          + '            std::env::var("AUTHKESTRA_GITHUB_CLIENT_ID")?,\n'
+          + '            std::env::var("AUTHKESTRA_GITHUB_CLIENT_SECRET")?,\n'
+          + '            std::env::var("AUTHKESTRA_GITHUB_REDIRECT_URI").unwrap_or_else(|_| "http://localhost:3000/auth/callback/github".into()),\n'
+          + '        )))',
+        );
       }
       if (cfg.auth.includes('google')) {
-        lines.push('        .provider(OAuth2Flow::new(GoogleProvider::new(client_id, client_secret, redirect_uri)))');
+        lines.push(
+          '        .provider(OAuth2Flow::new(GoogleProvider::new(\n'
+          + '            std::env::var("AUTHKESTRA_GOOGLE_CLIENT_ID")?,\n'
+          + '            std::env::var("AUTHKESTRA_GOOGLE_CLIENT_SECRET")?,\n'
+          + '            std::env::var("AUTHKESTRA_GOOGLE_REDIRECT_URI").unwrap_or_else(|_| "http://localhost:3000/auth/callback/google".into()),\n'
+          + '        )))',
+        );
       }
       if (cfg.auth.includes('discord')) {
-        lines.push('        .provider(OAuth2Flow::new(DiscordProvider::new(client_id, client_secret, redirect_uri)))');
+        lines.push(
+          '        .provider(OAuth2Flow::new(DiscordProvider::new(\n'
+          + '            std::env::var("AUTHKESTRA_DISCORD_CLIENT_ID")?,\n'
+          + '            std::env::var("AUTHKESTRA_DISCORD_CLIENT_SECRET")?,\n'
+          + '            std::env::var("AUTHKESTRA_DISCORD_REDIRECT_URI").unwrap_or_else(|_| "http://localhost:3000/auth/callback/discord".into()),\n'
+          + '        )))',
+        );
       }
       if (cfg.auth.includes('oidc')) {
-        lines.push('        .provider(OAuth2Flow::new(OidcProvider::discover(id, secret, uri, issuer, ttl).await?))');
+        lines.push(
+          '        .provider(OAuth2Flow::new(OidcProvider::discover(\n'
+          + '            std::env::var("OIDC_CLIENT_ID")?,\n'
+          + '            std::env::var("OIDC_CLIENT_SECRET")?,\n'
+          + '            std::env::var("OIDC_REDIRECT_URI").unwrap_or_else(|_| "http://localhost:3000/auth/callback/oidc".into()),\n'
+          + '            &std::env::var("OIDC_ISSUER_URL")?,\n'
+          + '            std::time::Duration::from_secs(3600),\n'
+          + '        ).await?))',
+        );
       }
       if (hasWebauthn) lines.push('        .with_webauthn(webauthn, cred_store.clone())');
       if (hasTotp) lines.push('        .with_mfa_method(TotpAuthMethod::new(cred_store.clone()))');
+      if (hasMagicLink) lines.push('        .with_auth_method(MagicLinkAuthMethod::new(magic_link_store))');
       lines[lines.length - 1] += ';';
       if (hasSessions) lines.push('    let builder = builder.session_store(session_store).session_config(SessionConfig::default());');
       if (hasTokens) lines.push('    let builder = builder.jwt_secret(std::env::var("AUTHKESTRA_TOKEN_SECRET")?.as_bytes())?;');
@@ -447,6 +595,9 @@ import Icon from './Icon.astro';
       }
       if (['postgres', 'sqlite', 'mysql'].includes(state.init.store)) {
         lines.push(`sqlx = { version = "0.8", features = ["runtime-tokio", "${state.init.store}", "chrono", "json"] }`);
+        if (state.init.mode === 'sessions' || state.init.mode === 'both') {
+          lines.push('async-trait = "0.1"', 'chrono = { version = "0.4", features = ["serde"] }');
+        }
       }
       if (state.init.auth.includes('webauthn')) lines.push('webauthn-rs = "0.5"', 'url = "2.5"');
       lines.push('serde_json = "1"', 'tracing = "0.1"', 'dotenvy = "0.15"');
@@ -606,7 +757,19 @@ import Icon from './Icon.astro';
       }
     }
 
-    function renderActiveStep() {
+    type RenderOpts = { focusTarget?: 'active' | 'cursor-opt' | 'output' };
+    let lastRenderedMode: 'init' | 'add' = state.mode;
+    let lastRenderedStep = -1;
+
+    function renderActiveStep(opts?: RenderOpts) {
+      const prevActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const focusWasOnActiveContainer = prevActive === activeEl;
+      const prevOptVal = prevActive?.closest<HTMLButtonElement>('#wiz-active [data-opt-val]')?.dataset.optVal ?? null;
+      const focusWasInsideActive = prevActive !== null && activeEl.contains(prevActive);
+      const sameStep = lastRenderedMode === state.mode && lastRenderedStep === state.step;
+      lastRenderedMode = state.mode;
+      lastRenderedStep = state.step;
+
       const list = steps();
       if (state.step >= list.length) {
         activeEl.hidden = true;
@@ -619,6 +782,9 @@ import Icon from './Icon.astro';
           ? 'Files: Cargo.toml, src/main.rs, src/auth.rs, .env.example. Click any step above to edit.'
           : 'Click any step above to change features or HTTP adapter.';
         outCode.innerHTML = '<code>' + currentPreviewText().split('\n').map((l) => `<span class="code-line">${highlightLine(l) || '&nbsp;'}</span>`).join('') + '</code>';
+        if (opts?.focusTarget === 'output' || focusWasInsideActive || prevActive === skipBtn) {
+          outCopyCmdBtn?.focus();
+        }
         return;
       }
 
@@ -677,9 +843,21 @@ import Icon from './Icon.astro';
         state.cursor = 0;
         render();
       });
+
+      if (opts?.focusTarget === 'active') {
+        activeEl.focus();
+      } else if (opts?.focusTarget === 'cursor-opt') {
+        (activeEl.querySelector<HTMLButtonElement>(`[data-opt-idx="${state.cursor}"]`) ?? activeEl).focus();
+      } else if (focusWasOnActiveContainer) {
+        activeEl.focus();
+      } else if (sameStep && prevOptVal) {
+        (activeEl.querySelector<HTMLButtonElement>(`[data-opt-val="${prevOptVal}"]`) ?? activeEl).focus();
+      } else if (focusWasInsideActive) {
+        activeEl.focus();
+      }
     }
 
-    function render() {
+    function render(opts?: RenderOpts) {
       root.dataset.mode = state.mode;
       cmdLine.textContent = state.mode === 'init' ? 'ak init' : 'ak add';
       root.querySelectorAll<HTMLButtonElement>('[data-wiz-mode]').forEach((b) => {
@@ -693,25 +871,48 @@ import Icon from './Icon.astro';
         b.setAttribute('aria-pressed', String(active));
       });
       renderTranscript();
-      renderActiveStep();
+      renderActiveStep(opts);
     }
+
+    activeEl.addEventListener('focusin', (e) => {
+      const targetEl = e.target instanceof HTMLElement ? e.target : null;
+      const optBtn = targetEl?.closest<HTMLButtonElement>('[data-opt-idx]');
+      if (!optBtn || !activeEl.contains(optBtn)) return;
+      const idx = Number(optBtn.dataset.optIdx ?? '0');
+      if (Number.isNaN(idx)) return;
+      state.cursor = idx;
+      activeEl.querySelectorAll<HTMLButtonElement>('[data-opt-idx]').forEach((btn) => {
+        const isFocused = btn === optBtn;
+        btn.classList.toggle('focused', isFocused);
+        const caret = btn.querySelector('.opt-caret');
+        if (caret) caret.textContent = isFocused ? '❯' : ' ';
+      });
+    });
 
     activeEl.addEventListener('keydown', (e) => {
       const list = steps();
       if (state.step >= list.length) return;
       const def = list[state.step];
+      const targetEl = e.target instanceof HTMLElement ? e.target : null;
+      const optBtn = targetEl?.closest<HTMLButtonElement>('[data-opt-idx]') ?? null;
+      const isDescendantButton = targetEl !== null && targetEl !== activeEl && targetEl.closest('button') !== null;
+
       if (e.key === 'ArrowDown') {
         e.preventDefault();
+        if (optBtn) state.cursor = Number(optBtn.dataset.optIdx ?? state.cursor);
         state.cursor = (state.cursor + 1) % def.options.length;
-        render();
+        render({ focusTarget: optBtn ? 'cursor-opt' : 'active' });
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
+        if (optBtn) state.cursor = Number(optBtn.dataset.optIdx ?? state.cursor);
         state.cursor = (state.cursor - 1 + def.options.length) % def.options.length;
-        render();
+        render({ focusTarget: optBtn ? 'cursor-opt' : 'active' });
       } else if (e.key === ' ' && def.multi) {
+        if (isDescendantButton) return;
         e.preventDefault();
         toggleOption(def, def.options[state.cursor].val);
       } else if (e.key === 'Enter') {
+        if (isDescendantButton) return;
         e.preventDefault();
         if (def.multi) {
           state.step = Math.min(state.step + 1, list.length);
@@ -720,11 +921,11 @@ import Icon from './Icon.astro';
         } else {
           toggleOption(def, def.options[state.cursor].val);
         }
-      } else if (e.key === 'Backspace' && state.step > 0) {
+      } else if (e.key === 'Backspace' && state.step > 0 && (e.target === activeEl || isDescendantButton)) {
         e.preventDefault();
         state.step = Math.max(0, state.step - 1);
         state.cursor = 0;
-        render();
+        render({ focusTarget: 'active' });
       }
     });
 
@@ -746,19 +947,19 @@ import Icon from './Icon.astro';
 
     skipBtn.addEventListener('click', () => {
       state.step = steps().length;
-      render();
+      render({ focusTarget: 'output' });
     });
 
-    const reset = () => {
+    const reset = (opts?: { focusTarget?: 'active' }) => {
       state.step = 0;
       state.cursor = 0;
       state.file = 'auth';
       state.init = { framework: 'axum', mode: 'sessions', store: 'memory', auth: ['github'], cap: ['mcp'] };
       state.add = { items: ['webauthn', 'mcp'], framework: 'axum' };
-      render();
+      render(opts);
     };
-    resetBtn.addEventListener('click', reset);
-    restartBtn.addEventListener('click', reset);
+    resetBtn.addEventListener('click', () => reset());
+    restartBtn.addEventListener('click', () => reset({ focusTarget: 'active' }));
 
     bindCopy(document.getElementById('out-copy-cmd') as HTMLButtonElement | null, currentCargoCmd);
     bindCopy(document.getElementById('out-copy-file') as HTMLButtonElement | null, currentPreviewText);

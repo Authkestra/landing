@@ -323,24 +323,28 @@ import Icon from './Icon.astro';
       let loadSql: string;
       let saveSql: string;
       let delSql: string;
+      let delExpiredSql: string;
       if (store === 'postgres') {
         poolTy = 'sqlx::PgPool';
         createSql = 'CREATE TABLE IF NOT EXISTS ak_sessions (id TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at BIGINT NOT NULL)';
         loadSql = 'SELECT payload FROM ak_sessions WHERE id = $1';
         saveSql = 'INSERT INTO ak_sessions (id, payload, expires_at) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at';
         delSql = 'DELETE FROM ak_sessions WHERE id = $1';
+        delExpiredSql = 'DELETE FROM ak_sessions WHERE id = $1 AND expires_at <= $2';
       } else if (store === 'sqlite') {
         poolTy = 'sqlx::SqlitePool';
         createSql = 'CREATE TABLE IF NOT EXISTS ak_sessions (id TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at INTEGER NOT NULL)';
         loadSql = 'SELECT payload FROM ak_sessions WHERE id = ?';
         saveSql = 'INSERT INTO ak_sessions (id, payload, expires_at) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET payload = excluded.payload, expires_at = excluded.expires_at';
         delSql = 'DELETE FROM ak_sessions WHERE id = ?';
+        delExpiredSql = 'DELETE FROM ak_sessions WHERE id = ? AND expires_at <= ?';
       } else {
         poolTy = 'sqlx::MySqlPool';
         createSql = 'CREATE TABLE IF NOT EXISTS ak_sessions (id VARCHAR(255) PRIMARY KEY, payload TEXT NOT NULL, expires_at BIGINT NOT NULL)';
         loadSql = 'SELECT payload FROM ak_sessions WHERE id = ?';
         saveSql = 'INSERT INTO ak_sessions (id, payload, expires_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE payload = VALUES(payload), expires_at = VALUES(expires_at)';
         delSql = 'DELETE FROM ak_sessions WHERE id = ?';
+        delExpiredSql = 'DELETE FROM ak_sessions WHERE id = ? AND expires_at <= ?';
       }
       return [
         '',
@@ -372,7 +376,11 @@ import Icon from './Icon.astro';
         '        let session: authkestra::core::Session = serde_json::from_str(&payload)',
         '            .map_err(|e| authkestra::core::AuthError::Session(e.to_string()))?;',
         '        if session.expires_at <= chrono::Utc::now() {',
-        '            let _ = self.delete_session(id).await;',
+        `            let _ = sqlx::query("${delExpiredSql}")`,
+        '                .bind(id)',
+        '                .bind(session.expires_at.timestamp())',
+        '                .execute(&self.pool)',
+        '                .await;',
         '            return Ok(None);',
         '        }',
         '        Ok(Some(session))',

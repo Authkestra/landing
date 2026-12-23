@@ -191,6 +191,7 @@ const chapters = [
       .sort((a, b) => a.time - b.time);
 
     video.addEventListener('timeupdate', () => {
+      if (stillMode) return;
       const t = video.currentTime;
       let current = thresholds[0]?.id || 'init';
       for (const ch of thresholds) {

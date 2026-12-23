@@ -1,0 +1,345 @@
+---
+import Icon from './Icon.astro';
+
+const blocks = [
+  {
+    title: 'Install the ak CLI',
+    caption: 'Builds the ak binary via Cargo, or install directly from the repository.',
+    cmd: 'cargo install authkestra-cli',
+    display: `$ cargo install authkestra-cli
+# or from source:
+$ cargo install --git https://github.com/Authkestra/authkestra authkestra-cli --locked`,
+  },
+  {
+    title: 'Initialize an existing or new crate',
+    caption: 'Run the guided prompt inside an existing Rust project, or generate a standalone runnable crate.',
+    cmd: 'ak init',
+    display: `$ ak init
+$ ak new acme-api --framework axum --store postgres --auth github,webauthn --mcp`,
+  },
+  {
+    title: 'Add providers or guards later',
+    caption: 'Reads your HTTP adapter from Cargo.toml, resolves the required Cargo features, and prints the wiring code.',
+    cmd: 'ak add webauthn mcp',
+    display: `$ ak add
+$ ak add webauthn mcp policy`,
+  },
+];
+---
+<section id="cli" class="cli-section" aria-labelledby="cli-heading">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="cli-heading">Start from your terminal with ak</h2>
+      <p>
+        Scaffold a new service, wire auth into an existing <code>Cargo.toml</code>, or add providers later.
+      </p>
+    </div>
+
+    <div class="cli-rows">
+      {blocks.map((block) => (
+        <div class="cli-row">
+          <div class="cli-meta">
+            <h3>{block.title}</h3>
+            <p>{block.caption}</p>
+          </div>
+
+          <div class="code-card">
+            <div class="code-bar">
+              <span class="code-cmd">
+                <span class="sigil" aria-hidden="true">$</span>
+                <code>{block.cmd}</code>
+              </span>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy={block.cmd}
+                aria-label={`Copy command: ${block.cmd}`}
+              >
+                <Icon name="copy" size={13} class="icon-copy" aria-hidden="true" />
+                <Icon name="check" size={13} class="icon-check visually-hidden" aria-hidden="true" />
+                <span class="label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre"><code>{block.display}</code></pre>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="eco-strip" aria-label="Documentation and companion tools">
+      <a class="eco-card" href="https://docs.authkestra.com">
+        <div class="eco-top">
+          <span class="eco-title">Documentation</span>
+          <Icon name="arrow-up-right" size={15} class="eco-arrow" aria-hidden="true" />
+        </div>
+        <p>Architecture, typestate safety, MCP tiers, storage traits, CLI reference, and FAQ.</p>
+        <span class="eco-url">docs.authkestra.com</span>
+      </a>
+
+      <a class="eco-card eco-card-vault" href="https://akv.authkestra.com" target="_blank" rel="noopener noreferrer">
+        <div class="eco-top">
+          <span class="eco-brand">
+            <svg width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M16 3.5 28.5 16 16 28.5 3.5 16 16 3.5Z" fill="hsl(var(--success-foreground))" />
+              <circle cx="16" cy="14.2" r="3.2" fill="hsl(var(--background))" />
+              <path d="M14.1 15.8h3.8l.4 6.5h-4.6l.4-6.5Z" fill="hsl(var(--background))" />
+            </svg>
+            <span class="eco-title">Authkestra Vault (akv)</span>
+          </span>
+          <Icon name="arrow-up-right" size={15} class="eco-arrow" aria-hidden="true" />
+        </div>
+        <p>Local-first secret scanner, OS keyring vault, and in-memory env runner (<code>akv run</code>).</p>
+        <span class="eco-url eco-url-vault">akv.authkestra.com</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('#cli .copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const value = btn.dataset.copy;
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        const copyIcon = btn.querySelector('.icon-copy');
+        const checkIcon = btn.querySelector('.icon-check');
+        const label = btn.querySelector('.label');
+        copyIcon?.classList.add('visually-hidden');
+        checkIcon?.classList.remove('visually-hidden');
+        if (label) label.textContent = 'Copied';
+        setTimeout(() => {
+          copyIcon?.classList.remove('visually-hidden');
+          checkIcon?.classList.add('visually-hidden');
+          if (label) label.textContent = 'Copy';
+        }, 1800);
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+    });
+  });
+</script>
+
+<style>
+  .cli-section {
+    padding: var(--ak-space-20, 5rem) 0;
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  .container {
+    max-width: var(--ak-layout-max);
+    margin: 0 auto;
+    padding: 0 var(--ak-space-6);
+  }
+
+  .section-head {
+    max-width: 64ch;
+    margin-bottom: var(--ak-space-10);
+  }
+
+  .section-head h2 {
+    font-size: var(--ak-text-3xl);
+    line-height: var(--ak-leading-tight);
+    letter-spacing: var(--ak-tracking-tight);
+  }
+
+  .section-head p {
+    margin-top: var(--ak-space-3);
+    font-size: var(--ak-text-base);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .section-head code {
+    font-size: var(--ak-text-sm);
+    padding: 1px 6px;
+    border-radius: var(--ak-radius-sm);
+    background: hsl(var(--secondary));
+    color: hsl(var(--foreground));
+  }
+
+  .cli-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ak-space-6);
+  }
+
+  .cli-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: var(--ak-space-8);
+    align-items: center;
+    padding: var(--ak-space-6);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+  }
+
+  .cli-meta h3 {
+    font-size: var(--ak-text-lg);
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  .cli-meta p {
+    margin-top: var(--ak-space-2);
+    font-size: var(--ak-text-sm);
+    line-height: var(--ak-leading-relaxed);
+    color: hsl(var(--muted-foreground));
+    max-width: 44ch;
+  }
+
+  .code-card {
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ak-radius-md);
+    background: hsl(var(--background));
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ak-space-3);
+    padding: var(--ak-space-2) var(--ak-space-3) var(--ak-space-2) var(--ak-space-4);
+    border-bottom: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.6);
+  }
+
+  .code-cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ak-space-2);
+    font-family: var(--ak-font-mono);
+    font-size: var(--ak-text-xs);
+    color: hsl(var(--muted-foreground));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sigil {
+    color: hsl(var(--primary-accent));
+    font-weight: 700;
+    user-select: none;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ak-radius-sm);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--ak-text-2xs);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .copy-btn:hover {
+    color: hsl(var(--foreground));
+    border-color: hsl(var(--input));
+    background: hsl(var(--secondary));
+  }
+
+  .copy-btn :global(.icon-check) {
+    color: hsl(var(--success-foreground));
+  }
+
+  .code-pre {
+    margin: 0;
+    padding: var(--ak-space-4);
+    overflow-x: auto;
+    font-family: var(--ak-font-mono);
+    font-size: var(--ak-text-xs);
+    line-height: var(--ak-leading-relaxed);
+    color: hsl(var(--code-plain));
+  }
+
+  .eco-strip {
+    margin-top: var(--ak-space-10);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ak-space-4);
+  }
+
+  .eco-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ak-space-2);
+    padding: var(--ak-space-6);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+  }
+
+  .eco-card:hover { border-color: hsl(var(--input)); }
+  .eco-card-vault:hover { border-color: hsl(var(--success-foreground) / 0.55); }
+
+  .eco-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ak-space-3);
+  }
+
+  .eco-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ak-space-2);
+  }
+
+  .eco-title {
+    font-size: var(--ak-text-sm);
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  .eco-top :global(.eco-arrow) {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .eco-card p {
+    font-size: var(--ak-text-sm);
+    line-height: var(--ak-leading-relaxed);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .eco-card code {
+    font-size: var(--ak-text-xs);
+    padding: 1px 5px;
+    border-radius: var(--ak-radius-sm);
+    background: hsl(var(--secondary));
+    color: hsl(var(--foreground));
+  }
+
+  .eco-url {
+    font-family: var(--ak-font-mono);
+    font-size: var(--ak-text-xs);
+    color: hsl(var(--primary-accent));
+  }
+
+  .eco-url-vault {
+    color: hsl(var(--success-foreground));
+  }
+
+  @media (max-width: 860px) {
+    .cli-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ak-space-4);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .cli-section {
+      padding: var(--ak-space-16) 0;
+    }
+    .container {
+      padding: 0 var(--ak-space-4);
+    }
+    .eco-strip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,16 +1,16 @@
 import type { APIRoute } from 'astro';
 
-const LLMS_TXT = `# Authkestra (v0.15)
+const LLMS_TXT = `# Authkestra (v0.16)
 
 > Authkestra is a modular, framework-agnostic authentication and authorization orchestration engine for Rust. It combines an OAuth2/OIDC client, stateless/stateful session orchestrator, passwordless & MFA engine (Passkeys/WebAuthn, TOTP, Magic Links, Email/SMS OTP, Recovery Codes, Re-proof gating), Resource Server (JWT/JWKS/DPoP/mTLS/RFC 9470 step-up), OpenID Connect Provider (OP with RFC 8693 Token Exchange & Device Flow), Model Context Protocol (MCP) tool security (\`authkestra-mcp\`), Device-Bound Signatures (\`authkestra-devsig\`), AWS Cedar Policy Engine (\`authkestra-policy\`), and OpenID Shared Signals / CAEP receiver (\`authkestra-ssf\`) behind a compile-time safe Typestate Builder (\`Authkestra::builder()\`).
 
 ## Critical Rules for AI Coding Assistants
 
-- **Target Version**: \`authkestra = "0.15"\`.
+- **Target Version**: \`authkestra = "0.16"\` (\`jsonwebtoken 12\`, \`ed25519-dalek 3\`).
 - **RFC-001 Architecture Consolidation**: \`authkestra-core\`, \`authkestra-flow\`, \`authkestra-token\`, and \`authkestra-session\` no longer exist: they were merged into \`authkestra-engine\` (re-exported via \`authkestra::core\` and \`authkestra::store\`).
 - **Removed Facade Features**: There is NO \`session\` or \`token\` feature on \`authkestra\` or \`authkestra-engine\`. Session and token machinery are always compiled into \`authkestra-engine\`. Pick a storage backend feature instead: \`memory\`, \`redis\`, \`sql-postgres\`, \`sql-mysql\`, or \`sql-sqlite\`. Use \`webauthn\` (not \`passkeys\`) for passkey support.
 - **TLS Backend**: \`rustls-aws-lc-rs\` is enabled by default. If using \`default-features = false\` with \`rustls-no-provider\`, you MUST install a \`rustls::crypto::CryptoProvider\` before constructing any Authkestra client or \`reqwest\` will panic at runtime.
-- **Typestate Builder**: \`Authkestra::builder()\` returns \`Engine<S, T>\` where \`S\` (session store) and \`T\` (token manager) start as \`Missing\`. Use the aliases \`AkWebAppEngine\` (sessions), \`AkApiEngine\` (tokens), or \`AkEngine\` (both) in your router state (\`#[derive(AxumState)]\` / \`#[derive(ActixState)]\`).
+- **Typestate Builder**: \`Authkestra::builder()\` returns \`Engine<S, T>\` where \`S\` (session store) and \`T\` (token manager) start as \`Missing\`. \`jwt_secret(&secret)\` returns \`Result<_, AuthError>\`, so call \`.jwt_secret(&secret)?\`. Use the aliases \`AkWebAppEngine\` (sessions), \`AkApiEngine\` (tokens), or \`AkEngine\` (both) in your router state (\`#[derive(AxumState)]\` / \`#[derive(ActixState)]\`).
 - **Session Keys & TOTP Replay (\`0.15+\`)**: \`SessionConfig::default()\` generates a fresh CSPRNG 32-byte key per call (use \`SessionConfig::new\` for shared keys across replicas), and \`CredentialStore::claim_totp_step\` enforces atomic replay rejection for TOTP codes.
 - **Stateless OAuth**: OAuth \`state\` and \`nonce\` live in encrypted cookies, never in the database.
 - **No User Table**: Authkestra deliberately has no \`UserStore\` trait. Your application owns user/account records; Authkestra provides traits for protocol state (\`KvStore\`, \`SessionStore\`, \`CredentialStore\`, \`OpStore\`).
@@ -24,6 +24,7 @@ const LLMS_TXT = `# Authkestra (v0.15)
 
 ## Getting Started & Core Concepts
 
+- **\`ak\` CLI Scaffolder (\`authkestra-cli\`)**: Use \`ak init\` (5-step interactive setup into an existing Rust project), \`ak new <name>\` (standalone runnable crate), \`ak add\` (2-step interactive feature/provider wiring), or \`ak features\` (exact \`cargo add authkestra --features ...\` command).
 - [Introduction](https://docs.authkestra.com/): Overview of the embedded Rust identity engine.
 - [Architecture](https://docs.authkestra.com/concepts/architecture/): The three-layer design (Engine, Extensions, Adapters).
 - [Typestate Builder Pattern](https://docs.authkestra.com/concepts/typestate-builder/): Compile-time guarantees with \`Engine<S, T>\`, \`AkWebAppEngine\`, \`AkApiEngine\`, and \`AkEngine\`.
@@ -79,6 +80,10 @@ const LLMS_TXT = `# Authkestra (v0.15)
 - [KV Stores](https://docs.authkestra.com/storage/kv-store/): \`MemoryStore\` and \`RedisStore\`.
 - [OP SQL Store](https://docs.authkestra.com/storage/sql-store/): Relational \`SqlxOpStore\` for PostgreSQL, MySQL, and SQLite.
 - [Implementing Custom Stores](https://docs.authkestra.com/storage/implementing-stores/): Implementing \`KvStore\`, \`AtomicConsume\`, \`AtomicDecrement\`, and \`IndexedKvStore\` without TOCTOU races.
+
+## Companion Tools
+
+- [Authkestra Vault (akv)](https://akv.authkestra.com): Local-first secret scanner, OS keyring vault, and in-memory env runner (\`akv run\`) that keeps plaintext credentials out of \`.env\` and MCP agent configs.
 `;
 
 export const GET: APIRoute = async () => {

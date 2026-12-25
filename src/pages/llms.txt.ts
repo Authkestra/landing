@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 
-const LLMS_TXT = `# Authkestra (v0.16)
+const LLMS_TXT = `# Authkestra (v0.17)
 
 > Authkestra is a modular, framework-agnostic authentication and authorization orchestration engine for Rust. It combines an OAuth2/OIDC client, stateless/stateful session orchestrator, passwordless & MFA engine (Passkeys/WebAuthn, TOTP, Magic Links, Email/SMS OTP, Recovery Codes, Re-proof gating), Resource Server (JWT/JWKS/DPoP/mTLS/RFC 9470 step-up), OpenID Connect Provider (OP with RFC 8693 Token Exchange & Device Flow), Model Context Protocol (MCP) tool security (\`authkestra-mcp\`), Device-Bound Signatures (\`authkestra-devsig\`), AWS Cedar Policy Engine (\`authkestra-policy\`), and OpenID Shared Signals / CAEP receiver (\`authkestra-ssf\`) behind a compile-time safe Typestate Builder (\`Authkestra::builder()\`).
 
 ## Critical Rules for AI Coding Assistants
 
-- **Target Version**: \`authkestra = "0.16"\` (\`jsonwebtoken 12\`, \`ed25519-dalek 3\`).
+- **Target Version**: \`authkestra = "0.17"\` (\`jsonwebtoken 12\`, \`ed25519-dalek 3\`).
 - **RFC-001 Architecture Consolidation**: \`authkestra-core\`, \`authkestra-flow\`, \`authkestra-token\`, and \`authkestra-session\` no longer exist: they were merged into \`authkestra-engine\` (re-exported via \`authkestra::core\` and \`authkestra::store\`).
 - **Removed Facade Features**: There is NO \`session\` or \`token\` feature on \`authkestra\` or \`authkestra-engine\`. Session and token machinery are always compiled into \`authkestra-engine\`. Pick a storage backend feature instead: \`memory\`, \`redis\`, \`sql-postgres\`, \`sql-mysql\`, or \`sql-sqlite\`. Use \`webauthn\` (not \`passkeys\`) for passkey support.
 - **TLS Backend**: \`rustls-aws-lc-rs\` is enabled by default. If using \`default-features = false\` with \`rustls-no-provider\`, you MUST install a \`rustls::crypto::CryptoProvider\` before constructing any Authkestra client or \`reqwest\` will panic at runtime.
@@ -27,6 +27,7 @@ const LLMS_TXT = `# Authkestra (v0.16)
 - **\`ak\` CLI Scaffolder (\`authkestra-cli\`)**: Use \`ak init\` (5-step interactive setup into an existing Rust project), \`ak new <name>\` (standalone runnable crate), \`ak add\` (2-step interactive feature/provider wiring), or \`ak features\` (exact \`cargo add authkestra --features ...\` command).
 - [Introduction](https://docs.authkestra.com/): Overview of the embedded Rust identity engine.
 - [Architecture](https://docs.authkestra.com/concepts/architecture/): The three-layer design (Engine, Extensions, Adapters).
+- [Protocol Roadmap](https://docs.authkestra.com/concepts/roadmap/): Shipped \`v0.17\` primitives and five-year protocol track (post-quantum crypto-agility, GNAP, verifiable credentials, continuous trust, and live-tested legacy migration).
 - [Typestate Builder Pattern](https://docs.authkestra.com/concepts/typestate-builder/): Compile-time guarantees with \`Engine<S, T>\`, \`AkWebAppEngine\`, \`AkApiEngine\`, and \`AkEngine\`.
 - [Quickstart](https://docs.authkestra.com/guides/quickstart/): Working GitHub OAuth2 login in Axum and Actix-web.
 - [Framework Integration](https://docs.authkestra.com/guides/framework-integration/): \`AuthSession\`, \`AuthToken\`, \`AxumExt\`, \`AxumStatelessExt\`, \`ActixExt\`, and \`ActixStatelessExt\`.

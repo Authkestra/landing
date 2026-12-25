@@ -1,0 +1,194 @@
+---
+import Icon from './Icon.astro';
+
+const shipped = [
+  'OAuth 2.1, embedded OIDC Provider, DPoP (RFC 9449), and mTLS (RFC 8705)',
+  'Passkeys, TOTP, magic links, OTP, recovery codes, and method-agnostic re-proof gating',
+  'SD-JWT, device-bound signatures (devsig), AWS Cedar policies, and SSF/CAEP receiver',
+  'MCP tool guards with RFC 8785 JCS argument binding and an encrypted token vault',
+  'Modular, pool-shared scaffolding via the ak CLI (ak init, ak new, ak add)',
+];
+
+const next = [
+  'Post-quantum crypto-agility: ML-DSA tokens and PQC WebAuthn over RustCrypto and aws-lc-rs as W3C and FIDO specs settle',
+  'GNAP (RFC 9635) intent-driven grant negotiation and key-bound client instances',
+  'Verifiable Credentials (OIDC4VP, eIDAS 2.0 wallets) and unlinkable BBS+ proofs',
+  'Full SSF/CAEP loop with SET emission and continuous session attenuation',
+  'One-way SAML and password-hash migration engine verified against live databases (PostgreSQL, MySQL, SQLite)',
+];
+---
+<section id="roadmap" class="direction-section" aria-labelledby="roadmap-heading">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="roadmap-heading">Built for the next five years of identity</h2>
+      <p>
+        Authkestra ships today's security baseline inside your binary and tracks the standards replacing bearer tokens, passwords, and static sessions.
+      </p>
+    </div>
+
+    <div class="ledger">
+      <article class="cell">
+        <div class="cell-head">
+          <Icon name="circle-check" size={18} class="cell-icon icon-shipped" aria-hidden="true" />
+          <h3>Shipped in v0.17</h3>
+        </div>
+        <ul class="track-list">
+          {shipped.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="cell">
+        <div class="cell-head">
+          <Icon name="route" size={18} class="cell-icon icon-next" aria-hidden="true" />
+          <h3>5-year protocol track</h3>
+        </div>
+        <ul class="track-list">
+          {next.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </article>
+    </div>
+
+    <p class="ledger-foot">
+      <a href="https://docs.authkestra.com/concepts/roadmap/">
+        Read the full protocol roadmap on docs.authkestra.com →
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .direction-section {
+    padding: var(--ak-space-20, 5rem) 0;
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  .container {
+    max-width: var(--ak-layout-max);
+    margin: 0 auto;
+    padding: 0 var(--ak-space-6);
+  }
+
+  .section-head {
+    max-width: 64ch;
+    margin-bottom: var(--ak-space-10);
+  }
+
+  .section-head h2 {
+    font-size: var(--ak-text-3xl);
+    line-height: var(--ak-leading-tight);
+    letter-spacing: var(--ak-tracking-tight);
+  }
+
+  .section-head p {
+    margin-top: var(--ak-space-3);
+    font-size: var(--ak-text-base);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .ledger {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    background: hsl(var(--card));
+    overflow: hidden;
+  }
+
+  .cell {
+    padding: var(--ak-space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ak-space-4);
+    border-right: 1px solid hsl(var(--border));
+  }
+
+  .cell:last-child {
+    border-right: none;
+  }
+
+  .cell-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ak-space-3);
+  }
+
+  .cell :global(.icon-shipped) {
+    color: hsl(var(--success-foreground));
+    flex-shrink: 0;
+  }
+
+  .cell :global(.icon-next) {
+    color: hsl(var(--primary-accent));
+    flex-shrink: 0;
+  }
+
+  .cell h3 {
+    font-size: var(--ak-text-lg);
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ak-space-3);
+    font-size: var(--ak-text-sm);
+    line-height: var(--ak-leading-relaxed);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .track-list li {
+    position: relative;
+    padding-left: var(--ak-space-4);
+  }
+
+  .track-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: hsl(var(--muted-foreground) / 0.65);
+  }
+
+  .ledger-foot {
+    margin-top: var(--ak-space-5);
+    font-size: var(--ak-text-sm);
+  }
+
+  .ledger-foot a {
+    color: hsl(var(--primary-accent));
+    font-weight: 500;
+  }
+
+  .ledger-foot a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 760px) {
+    .direction-section {
+      padding: var(--ak-space-16) 0;
+    }
+    .container {
+      padding: 0 var(--ak-space-4);
+    }
+    .ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cell {
+      padding: var(--ak-space-6);
+      border-right: none;
+      border-bottom: 1px solid hsl(var(--border));
+    }
+    .cell:last-child {
+      border-bottom: none;
+    }
+  }
+</style>

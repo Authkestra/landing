@@ -11,7 +11,7 @@ interface Props {
 
 const {
   title = 'Authkestra | Authentication and authorization compiled into your Rust service',
-  description = 'OAuth 2.1, OIDC, sessions, passkeys, and MCP tool approvals for Axum and Actix-web. Bring your own UI and database. The engine runs inside your binary with no external IdP.',
+  description = 'OAuth 2.1, OIDC, sessions, passkeys, and MCP tool approvals for Axum and Actix-web. Bring your own UI and database. The engine runs inside your binary with no separate identity server required.',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://authkestra.com');

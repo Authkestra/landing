@@ -4,8 +4,8 @@ import Icon from './Icon.astro';
 const items = [
   {
     icon: 'shield-check',
-    title: 'Typestate engine',
-    body: "Session stores and token signers are tracked in the engine's type parameters. Calling an unconfigured auth method is rejected by rustc.",
+    title: 'Typestate session & token wiring',
+    body: "Engine<S, T> tracks whether a session store and token manager are configured. Calling create_session(), issue_token(), or mismatched Axum extractors without them fails at compile time.",
     detail: 'AkWebAppEngine · AkApiEngine · AkEngine · error[E0599]',
   },
   {

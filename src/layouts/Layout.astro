@@ -11,7 +11,7 @@ interface Props {
 
 const {
   title = 'Authkestra | Authentication and authorization compiled into your Rust service',
-  description = 'Sign-in, sessions, passkeys and AI-agent tool approval for Axum and Actix-web. A misconfigured auth stack fails at compile time, not in production. Bring your own UI and database; the engine runs inside your service.',
+  description = 'OAuth 2.1, OIDC, sessions, passkeys, and MCP tool approvals for Axum and Actix-web. Bring your own UI and database. The engine runs inside your binary with no separate identity server required.',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://authkestra.com');
@@ -24,7 +24,7 @@ const structuredData = {
       '@type': 'SoftwareSourceCode',
       '@id': 'https://authkestra.com/#software',
       name: 'Authkestra',
-      description: 'Compile-time safe identity and AI agent authorization engine for Rust.',
+      description: 'In-process auth, OAuth 2.1/OIDC, passkeys, and MCP tool approvals for Rust.',
       url: 'https://authkestra.com',
       programmingLanguage: 'Rust',
       runtimePlatform: 'Rust 2021 Edition',
@@ -53,7 +53,7 @@ const structuredData = {
       '@id': 'https://authkestra.com/#website',
       name: 'Authkestra',
       url: 'https://authkestra.com',
-      description: 'Compile-time safe identity and AI agent authorization engine for Rust.',
+      description: 'In-process auth, OAuth 2.1/OIDC, passkeys, and MCP tool approvals for Rust.',
       publisher: {
         '@id': 'https://authkestra.com/#organization',
       },
